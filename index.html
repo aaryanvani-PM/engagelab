@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EngageLab - Martech Growth Sandbox (Synthetic)</title>
+<style>
+body{font-family:system-ui,sans-serif;margin:0;background:#0f172a;color:#e2e8f0}
+header{padding:20px 24px;background:#1e293b}h1{margin:0;font-size:22px}.badge{background:#f59e0b;color:#111;padding:2px 8px;border-radius:99px;font-size:12px;font-weight:700}
+main{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:16px;padding:16px}
+section{background:#1e293b;border-radius:12px;padding:16px}h2{font-size:16px;margin-top:0}
+.bar{height:22px;background:#38bdf8;border-radius:6px;margin:4px 0;min-width:2px}
+.row{display:flex;justify-content:space-between;font-size:13px;color:#cbd5e1}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:5px;border-bottom:1px solid #334155;text-align:right}td:first-child,th:first-child{text-align:left}
+label{font-size:13px;display:block;margin:8px 0 3px}select,input{width:100%;padding:7px;border-radius:6px;border:1px solid #475569;background:#0f172a;color:#e2e8f0;box-sizing:border-box}
+button{background:#38bdf8;border:0;padding:9px 14px;border-radius:8px;font-weight:700;cursor:pointer;margin-top:10px}
+.big{font-size:28px;font-weight:800}.muted{color:#94a3b8;font-size:13px}.verdict{background:#0f172a;padding:10px;border-radius:8px;margin-top:10px}
+</style></head><body>
+<header><h1>EngageLab <span class="badge">SYNTHETIC DATA - PROTOTYPE</span></h1>
+<p class="muted">Customer-engagement growth sandbox. All accounts, events and results are simulated from a fixed seed for demonstration. No real users or campaigns.</p></header>
+<main>
+<section><h2>Activation funnel</h2><div id="funnel"></div>
+<h2 style="margin-top:18px">Cohorts by signup week</h2><div id="cohorts"></div></section>
+<section><h2>Segment builder</h2>
+<label>Plan</label><select id="plan"><option value="">Any</option></select>
+<label>Industry</label><select id="industry"><option value="">Any</option></select>
+<label>Signed up at least (days ago)</label><input id="minDays" type="number" value="7" min="0">
+<label><input type="checkbox" id="noCampaign" checked style="width:auto"> No campaign sent yet</label>
+<label><input type="checkbox" id="notActivated" style="width:auto"> Not activated</label>
+<label>Inactive at least (days, blank = any)</label><input id="inactive" type="number" min="0" placeholder="any">
+<p>Segment size</p><div class="big" id="segSize">-</div><p class="muted" id="segPct"></p></section>
+<section><h2>Campaign simulator</h2>
+<label>Channel</label><select id="channel"><option>email</option><option>whatsapp</option><option>push</option></select>
+<label>Send volume (capped at segment size)</label><input id="volume" type="number" value="500" min="0">
+<button id="send">Simulate send</button><div id="campaignOut" class="verdict">Uses the current segment. Seeded simulation, not real sending.</div></section>
+<section><h2>A/B test readout</h2>
+<label>Variant A visitors / conversions</label><input id="aV" type="number" value="10000"><input id="aC" type="number" value="500" style="margin-top:6px">
+<label>Variant B visitors / conversions</label><input id="bV" type="number" value="10000"><input id="bC" type="number" value="580" style="margin-top:6px">
+<button id="ab">Read out test</button><div id="abOut" class="verdict"></div>
+<p class="muted">Two-proportion z-test, 95% confidence.</p></section>
+</main>
+<script src="logic.js"></script>
+<script>
+const L=window.EngageLab, users=L.generateUsers(7,220);
+const $=id=>document.getElementById(id);
+$("funnel").innerHTML=L.funnel(users).map(s=>`<div class="row"><span>${s.stage}</span><span>${s.count.toLocaleString()} · ${s.pctOfSignup}% of signups · step ${s.stepConversion}%</span></div><div class="bar" style="width:${s.pctOfSignup}%"></div>`).join("");
+$("cohorts").innerHTML="<table><tr><th>Week</th><th>Signups</th><th>Activated</th><th>1st campaign</th><th>Retained</th></tr>"+
+ L.cohorts(users).map(c=>`<tr><td>${c.week}</td><td>${c.signups}</td><td>${c.activationPct}%</td><td>${c.firstCampaignPct}%</td><td>${c.retainedPct}%</td></tr>`).join("")+"</table>";
+for(const p of L.PLANS)$("plan").insertAdjacentHTML("beforeend",`<option>${p}</option>`);
+for(const p of L.INDUSTRIES)$("industry").insertAdjacentHTML("beforeend",`<option>${p}</option>`);
+function currentSegment(){return L.segment(users,{plan:$("plan").value||undefined,industry:$("industry").value||undefined,
+ minSignupDaysAgo:+$("minDays").value||0,noCampaign:$("noCampaign").checked,notActivated:$("notActivated").checked,
+ inactiveDays:$("inactive").value===""?undefined:+$("inactive").value});}
+function refresh(){const s=currentSegment();$("segSize").textContent=s.length.toLocaleString();
+ $("segPct").textContent=(100*s.length/users.length).toFixed(1)+"% of "+users.length.toLocaleString()+" synthetic accounts";}
+document.querySelectorAll("select,input").forEach(el=>el.addEventListener("input",refresh));refresh();
+$("send").onclick=()=>{const s=currentSegment();const r=L.simulateCampaign({segmentSize:s.length,channel:$("channel").value,sendVolume:+$("volume").value,seed:99});
+ $("campaignOut").innerHTML=`Sent <b>${r.sent}</b> via ${r.channel} (simulated)<br>Opens ${r.opens} (${r.openRate}%) · Clicks ${r.clicks} (${r.clickRate}%) · Conversions ${r.conversions} (${r.conversionRate}%)`;};
+function ab(){try{const r=L.abReadout({aVisitors:+$("aV").value,aConversions:+$("aC").value,bVisitors:+$("bV").value,bConversions:+$("bC").value});
+ $("abOut").innerHTML=`A ${r.rateA}% vs B ${r.rateB}% · uplift ${r.upliftPct}% · z=${r.z} · p=${r.pValue}<br><b>${r.verdict}</b>`;}
+ catch(e){$("abOut").textContent=e.message;}}
+$("ab").onclick=ab;ab();
+</script></body></html>
