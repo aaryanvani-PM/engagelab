@@ -1,5 +1,9 @@
 # EngageLab - Martech Growth Sandbox (Prototype)
 
+[![Live demo](https://img.shields.io/badge/demo-live-brightgreen)](https://aaryanvani-pm.github.io/engagelab/) [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+
+**Live demo:** https://aaryanvani-pm.github.io/engagelab/
+
 Interactive prototype of a customer-engagement growth tool: activation funnel, cohort analysis, rule-based segment builder, campaign simulation (email/WhatsApp/push), and A/B test readouts with two-proportion z-test significance.
 
 **Honesty note:** every account, event and result is synthetic, generated in-browser from a fixed seed. Simulation only - no real users, sending, campaigns, or uplift claims.
