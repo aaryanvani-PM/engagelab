@@ -20,3 +20,9 @@ node --test test/logic.test.js   # 6 tests: seeding, funnel math, cohorts, segme
 - Segment builder updates live; campaign volume is capped at segment size.
 - A/B verdict is plain-English with z/p values shown, and refuses to call noise a win.
 - Roadmap: event-level explorer, retention curves by cohort, guardrail metrics, CSV import of real (anonymised) events.
+
+## Why / how / design (Dec 2026 redesign)
+Live: https://aaryanvani-pm.github.io/engagelab/
+Why: growth-PM reasoning (find the leak, segment, simulate, doubt the experiment) is hard to show in bullets; this makes it clickable for martech/CDP/growth roles.
+How: 3 chapters - funnel leak, segment builder (preset: signed up 7+ days ago, no campaign), campaign simulator + A/B readout - each with "what to notice" and a plain-English takeaway that updates.
+Design token plan (design-unslop skill): metaphor = campaign post-room; palette sage paper #eef3e2, ink #1e2b1f, teal #0f6b5c, marigold #e9a319, tomato #c6452c; type Fraunces display + Source Sans 3 text + Caveat for handwritten takeaways; layout = editorial chapters with a postcard story summary; signature = dashed synthetic stamp + funnel bands with red drop-off counts. Deliberately unlike BidLab's auction terminal.

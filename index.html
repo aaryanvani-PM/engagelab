@@ -1,60 +1,153 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>EngageLab - Martech Growth Sandbox (Synthetic)</title>
+<title>EngageLab — where do new users leak out?</title>
+<meta name="description" content="A synthetic martech growth sandbox: activation funnel, cohorts, segments, campaign simulation and A/B readouts. Prototype by Aryan Vani.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,900&family=Source+Sans+3:wght@400;600;700&family=Caveat:wght@600&display=swap" rel="stylesheet">
 <style>
-body{font-family:system-ui,sans-serif;margin:0;background:#0f172a;color:#e2e8f0}
-header{padding:20px 24px;background:#1e293b}h1{margin:0;font-size:22px}.badge{background:#f59e0b;color:#111;padding:2px 8px;border-radius:99px;font-size:12px;font-weight:700}
-main{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:16px;padding:16px}
-section{background:#1e293b;border-radius:12px;padding:16px}h2{font-size:16px;margin-top:0}
-.bar{height:22px;background:#38bdf8;border-radius:6px;margin:4px 0;min-width:2px}
-.row{display:flex;justify-content:space-between;font-size:13px;color:#cbd5e1}
-table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:5px;border-bottom:1px solid #334155;text-align:right}td:first-child,th:first-child{text-align:left}
-label{font-size:13px;display:block;margin:8px 0 3px}select,input{width:100%;padding:7px;border-radius:6px;border:1px solid #475569;background:#0f172a;color:#e2e8f0;box-sizing:border-box}
-button{background:#38bdf8;border:0;padding:9px 14px;border-radius:8px;font-weight:700;cursor:pointer;margin-top:10px}
-.big{font-size:28px;font-weight:800}.muted{color:#94a3b8;font-size:13px}.verdict{background:#0f172a;padding:10px;border-radius:8px;margin-top:10px}
+:root{--paper:#eef3e2;--card:#fffdf4;--ink:#1e2b1f;--muted:#52614f;--teal:#0f6b5c;--marigold:#e9a319;--tomato:#c6452c;--line:#c9d4b8}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--paper);color:var(--ink);font-family:"Source Sans 3",sans-serif;font-size:17px;line-height:1.55}
+a{color:var(--teal)}:focus-visible{outline:3px solid var(--marigold);outline-offset:2px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+.masthead{display:flex;justify-content:space-between;align-items:center;padding:18px 0;border-bottom:3px double var(--ink);font-weight:700}
+.stamp{border:2px dashed var(--tomato);color:var(--tomato);padding:3px 10px;transform:rotate(-2deg);font-size:13px;letter-spacing:.04em;text-transform:uppercase}
+.hero{display:grid;grid-template-columns:1.15fr .85fr;gap:36px;padding:44px 0 30px;align-items:start}
+h1{font-family:Fraunces,serif;font-weight:900;font-size:clamp(38px,6vw,64px);line-height:1.02;margin:0 0 16px}
+h1 em{font-style:normal;color:var(--teal)}
+.lede{font-size:20px;max-width:34em}
+.why{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--marigold);padding:16px 18px;margin:22px 0}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:24px 0}
+.step{background:var(--card);border:1px solid var(--line);padding:14px}.step b{font-family:Fraunces,serif;font-size:26px;color:var(--teal);display:block}
+.cta{display:inline-block;background:var(--teal);color:#fff;font-weight:700;padding:13px 22px;text-decoration:none;border-radius:2px}
+.cta:hover{background:#0a5245}
+.postcard{background:var(--card);border:1px solid var(--line);box-shadow:6px 6px 0 var(--line);padding:20px;transform:rotate(.6deg)}
+.postcard h2{font-family:Caveat,cursive;font-size:30px;margin:0 0 8px;color:var(--tomato)}
+.mini{font-size:14px;color:var(--muted)}
+.chapter{padding:34px 0;border-top:1px solid var(--line)}
+.chapter-head{display:flex;gap:16px;align-items:baseline}.chapter-head .no{font-family:Fraunces,serif;font-size:40px;color:var(--marigold);font-weight:900}
+h2.title{font-family:Fraunces,serif;font-size:32px;margin:0}
+.notice{background:#fdf3d7;border:1px solid #ecd28a;padding:12px 16px;margin:16px 0;max-width:46em}
+.notice b{color:#7a5410}
+.funnel-row{display:grid;grid-template-columns:190px 1fr 210px;gap:14px;align-items:center;margin:10px 0}
+.band{height:34px;background:var(--teal);position:relative}.band.alt{background:var(--marigold)}.band.alt2{background:var(--tomato)}
+.band span{position:absolute;right:8px;top:5px;color:#fff;font-weight:700}
+.drop{color:var(--tomato);font-weight:600;font-size:15px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+.panel{background:var(--card);border:1px solid var(--line);padding:20px}
+label{display:block;font-weight:600;margin:14px 0 4px}select,input[type=number]{width:100%;padding:10px;border:1px solid #9db08c;background:#fff;font:inherit;border-radius:2px}
+.check{display:flex;gap:10px;align-items:center;font-weight:400}.check input{width:20px;height:20px}
+button{background:var(--ink);color:#fff;border:0;padding:12px 20px;font:inherit;font-weight:700;cursor:pointer;border-radius:2px;margin-top:16px;min-height:44px}
+button:hover{background:var(--teal)}
+.big{font-family:Fraunces,serif;font-size:52px;font-weight:900;line-height:1}
+.takeaway{font-family:Caveat,cursive;font-size:25px;color:var(--teal);margin-top:14px}
+table{width:100%;border-collapse:collapse;font-size:15px}th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}th:first-child,td:first-child{text-align:left}
+.tablewrap{overflow-x:auto}
+.verdict{background:var(--ink);color:#f4f7ea;padding:18px;margin-top:16px}.verdict b{color:var(--marigold)}
+footer{padding:30px 0 44px;border-top:3px double var(--ink);color:var(--muted);font-size:15px}
+@media(max-width:820px){.hero,.grid2{grid-template-columns:1fr}.steps{grid-template-columns:1fr}.funnel-row{grid-template-columns:1fr}.band{min-width:12%}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style></head><body>
-<header><h1>EngageLab <span class="badge">SYNTHETIC DATA - PROTOTYPE</span></h1>
-<p class="muted">Customer-engagement growth sandbox. All accounts, events and results are simulated from a fixed seed for demonstration. No real users or campaigns.</p></header>
-<main>
-<section><h2>Activation funnel</h2><div id="funnel"></div>
-<h2 style="margin-top:18px">Cohorts by signup week</h2><div id="cohorts"></div></section>
-<section><h2>Segment builder</h2>
-<label>Plan</label><select id="plan"><option value="">Any</option></select>
-<label>Industry</label><select id="industry"><option value="">Any</option></select>
-<label>Signed up at least (days ago)</label><input id="minDays" type="number" value="7" min="0">
-<label><input type="checkbox" id="noCampaign" checked style="width:auto"> No campaign sent yet</label>
-<label><input type="checkbox" id="notActivated" style="width:auto"> Not activated</label>
-<label>Inactive at least (days, blank = any)</label><input id="inactive" type="number" min="0" placeholder="any">
-<p>Segment size</p><div class="big" id="segSize">-</div><p class="muted" id="segPct"></p></section>
-<section><h2>Campaign simulator</h2>
-<label>Channel</label><select id="channel"><option>email</option><option>whatsapp</option><option>push</option></select>
-<label>Send volume (capped at segment size)</label><input id="volume" type="number" value="500" min="0">
-<button id="send">Simulate send</button><div id="campaignOut" class="verdict">Uses the current segment. Seeded simulation, not real sending.</div></section>
-<section><h2>A/B test readout</h2>
-<label>Variant A visitors / conversions</label><input id="aV" type="number" value="10000"><input id="aC" type="number" value="500" style="margin-top:6px">
-<label>Variant B visitors / conversions</label><input id="bV" type="number" value="10000"><input id="bC" type="number" value="580" style="margin-top:6px">
-<button id="ab">Read out test</button><div id="abOut" class="verdict"></div>
-<p class="muted">Two-proportion z-test, 95% confidence.</p></section>
-</main>
+<div class="wrap">
+<header class="masthead"><span>EngageLab · a growth post-room</span><span class="stamp">Synthetic data · prototype</span></header>
+
+<section class="hero">
+<div>
+<h1>Where do new users <em>leak out</em> before their first campaign?</h1>
+<p class="lede">EngageLab is a hands-on sandbox for customer-engagement growth: follow 1,760 fictional accounts from signup to retention, pick the ones worth writing to, simulate the send, and read the experiment honestly.</p>
+<div class="why"><b>Why I made it.</b> Growth PM interviews ask how you would find activation leaks, build a segment, and judge an A/B test — but bullets can't show that thinking. This prototype makes the reasoning clickable. Every account and result is synthetic, generated in your browser from a fixed seed. No real users, sending, or uplift is claimed.</div>
+<div class="steps">
+<div class="step"><b>1</b>Read the funnel and find the biggest leak.</div>
+<div class="step"><b>2</b>Build a segment of accounts worth nudging.</div>
+<div class="step"><b>3</b>Simulate a send, then check the A/B verdict.</div>
+</div>
+<a class="cta" href="#funnel-chapter">Start with the leak ↓</a>
+</div>
+<aside class="postcard" aria-label="The story so far">
+<h2>Dear growth team,</h2>
+<p id="story">Loading the week's post…</p>
+<p class="mini">Fictional B2B SaaS, 8 signup weeks, fixed seed 7 — the same story on every visit, so you can argue with the numbers.</p>
+</aside>
+</section>
+
+<section class="chapter" id="funnel-chapter">
+<div class="chapter-head"><span class="no">1</span><h2 class="title">The leak, in plain sight</h2></div>
+<div class="notice"><b>What to notice:</b> totals flatter; step conversion tells the truth. The widest red gap is where onboarding effort pays back fastest.</div>
+<div id="funnel"></div>
+<p class="takeaway" id="funnelTakeaway"></p>
+<h3 style="font-family:Fraunces,serif">Are newer cohorts doing better?</h3>
+<div class="tablewrap"><div id="cohorts"></div></div>
+<p class="mini">Each row is one signup week. If activation rises week over week, onboarding changes are working; if retention doesn't follow, the problem moved downstream.</p>
+</section>
+
+<section class="chapter">
+<div class="chapter-head"><span class="no">2</span><h2 class="title">Address the envelope</h2></div>
+<div class="notice"><b>What to notice:</b> a good segment is a decision, not a filter list. The preset below targets accounts that signed up at least a week ago and never sent a campaign — old enough to be stuck, not so old they're gone.</div>
+<div class="grid2">
+<div class="panel">
+<label for="plan">Plan</label><select id="plan"><option value="">Any plan</option></select>
+<label for="industry">Industry</label><select id="industry"><option value="">Any industry</option></select>
+<label for="minDays">Signed up at least (days ago)</label><input id="minDays" type="number" value="7" min="0">
+<label class="check"><input type="checkbox" id="noCampaign" checked> No campaign sent yet</label>
+<label class="check"><input type="checkbox" id="notActivated"> Not activated yet</label>
+<label for="inactive">Inactive at least (days, blank = any)</label><input id="inactive" type="number" min="0" placeholder="any">
+</div>
+<div class="panel" aria-live="polite">
+<p style="margin-top:0">Accounts in this segment</p>
+<div class="big" id="segSize">–</div>
+<p id="segPct"></p>
+<p class="takeaway" id="segTakeaway"></p>
+</div>
+</div>
+</section>
+
+<section class="chapter">
+<div class="chapter-head"><span class="no">3</span><h2 class="title">Send it, then doubt it</h2></div>
+<div class="grid2">
+<div class="panel">
+<h3 style="margin-top:0;font-family:Fraunces,serif">Campaign simulator</h3>
+<label for="channel">Channel</label><select id="channel"><option value="email">Email</option><option value="whatsapp">WhatsApp</option><option value="push">Push</option></select>
+<label for="volume">Send volume (capped at segment size)</label><input id="volume" type="number" value="500" min="0">
+<button id="send">Simulate the send</button>
+<div id="campaignOut" class="verdict">Uses the segment from chapter 2. Seeded simulation — nothing is actually sent.</div>
+<p class="takeaway" id="campTakeaway"></p>
+</div>
+<div class="panel">
+<h3 style="margin-top:0;font-family:Fraunces,serif">A/B test readout</h3>
+<label for="aV">Variant A visitors</label><input id="aV" type="number" value="10000">
+<label for="aC">Variant A conversions</label><input id="aC" type="number" value="500">
+<label for="bV">Variant B visitors</label><input id="bV" type="number" value="10000">
+<label for="bC">Variant B conversions</label><input id="bC" type="number" value="580">
+<button id="ab">Read out the test</button>
+<div id="abOut" class="verdict"></div>
+<p class="mini">Two-proportion z-test at 95% confidence. Try B = 520 conversions and watch the verdict refuse to call noise a win.</p>
+</div>
+</div>
+</section>
+
+<footer>Built by Aryan Vani as a product prototype. Logic is unit-tested (6 tests: seeding, funnel math, cohorts, segments, campaign caps, A/B significance) and shared between this page and the tests. <a href="https://github.com/aaryanvani-PM/engagelab">Source on GitHub</a>.</footer>
+</div>
 <script src="logic.js"></script>
 <script>
-const L=window.EngageLab, users=L.generateUsers(7,220);
-const $=id=>document.getElementById(id);
-$("funnel").innerHTML=L.funnel(users).map(s=>`<div class="row"><span>${s.stage}</span><span>${s.count.toLocaleString()} · ${s.pctOfSignup}% of signups · step ${s.stepConversion}%</span></div><div class="bar" style="width:${s.pctOfSignup}%"></div>`).join("");
-$("cohorts").innerHTML="<table><tr><th>Week</th><th>Signups</th><th>Activated</th><th>1st campaign</th><th>Retained</th></tr>"+
- L.cohorts(users).map(c=>`<tr><td>${c.week}</td><td>${c.signups}</td><td>${c.activationPct}%</td><td>${c.firstCampaignPct}%</td><td>${c.retainedPct}%</td></tr>`).join("")+"</table>";
+const L=window.EngageLab, users=L.generateUsers(7,220), $=id=>document.getElementById(id);
+const f=L.funnel(users);
+$("story").textContent=`Of ${f[0].count.toLocaleString()} accounts that signed up, ${f[1].count.toLocaleString()} activated and only ${f[3].count.toLocaleString()} were still active in week 4. The biggest single loss happens before the first campaign — that is the letter worth writing.`;
+$("funnel").innerHTML=f.map((s,i)=>`<div class="funnel-row"><div><b>${s.stage}</b><br><span class="mini">${s.pctOfSignup}% of signups</span></div><div class="band ${i===2?"alt":i===3?"alt2":""}" style="width:${Math.max(4,s.pctOfSignup)}%"><span>${s.count.toLocaleString()}</span></div><div class="drop">${i===0?"everyone starts here":`−${s.dropOff.toLocaleString()} lost here · step ${s.stepConversion}%`}</div></div>`).join("");
+const worst=f.slice(1).reduce((a,b)=>b.dropOff>a.dropOff?b:a);
+$("funnelTakeaway").textContent=`The costliest leak is into “${worst.stage}” — ${worst.dropOff.toLocaleString()} accounts. Fix that step before buying more signups.`;
+$("cohorts").innerHTML="<table><tr><th>Signup week</th><th>Signups</th><th>Activated</th><th>First campaign</th><th>Retained</th></tr>"+
+ L.cohorts(users).map(c=>`<tr><td>Week ${c.week}</td><td>${c.signups}</td><td>${c.activationPct}%</td><td>${c.firstCampaignPct}%</td><td>${c.retainedPct}%</td></tr>`).join("")+"</table>";
 for(const p of L.PLANS)$("plan").insertAdjacentHTML("beforeend",`<option>${p}</option>`);
 for(const p of L.INDUSTRIES)$("industry").insertAdjacentHTML("beforeend",`<option>${p}</option>`);
-function currentSegment(){return L.segment(users,{plan:$("plan").value||undefined,industry:$("industry").value||undefined,
- minSignupDaysAgo:+$("minDays").value||0,noCampaign:$("noCampaign").checked,notActivated:$("notActivated").checked,
- inactiveDays:$("inactive").value===""?undefined:+$("inactive").value});}
+function currentSegment(){return L.segment(users,{plan:$("plan").value||undefined,industry:$("industry").value||undefined,minSignupDaysAgo:+$("minDays").value||0,noCampaign:$("noCampaign").checked,notActivated:$("notActivated").checked,inactiveDays:$("inactive").value===""?undefined:+$("inactive").value});}
 function refresh(){const s=currentSegment();$("segSize").textContent=s.length.toLocaleString();
- $("segPct").textContent=(100*s.length/users.length).toFixed(1)+"% of "+users.length.toLocaleString()+" synthetic accounts";}
+ $("segPct").textContent=(100*s.length/users.length).toFixed(1)+"% of "+users.length.toLocaleString()+" synthetic accounts";
+ $("segTakeaway").textContent=s.length===0?"Nobody matches — widen a rule. An empty segment is the tool telling you the story is wrong.":s.length>600?"That is a broadcast, not a segment. Tighten a rule before you spend their attention.":"Small enough to write like you mean it. Now choose a channel below.";}
 document.querySelectorAll("select,input").forEach(el=>el.addEventListener("input",refresh));refresh();
 $("send").onclick=()=>{const s=currentSegment();const r=L.simulateCampaign({segmentSize:s.length,channel:$("channel").value,sendVolume:+$("volume").value,seed:99});
- $("campaignOut").innerHTML=`Sent <b>${r.sent}</b> via ${r.channel} (simulated)<br>Opens ${r.opens} (${r.openRate}%) · Clicks ${r.clicks} (${r.clickRate}%) · Conversions ${r.conversions} (${r.conversionRate}%)`;};
+ $("campaignOut").innerHTML=`Sent <b>${r.sent}</b> via ${r.channel} (simulated)<br>Opens ${r.opens} (${r.openRate}%) · Clicks ${r.clicks} (${r.clickRate}%) · Conversions ${r.conversions} (${r.conversionRate}%)`;
+ $("campTakeaway").textContent=r.sent===0?"Nothing sent — the segment is empty. Go back to chapter 2.":`About ${r.conversions} accounts converted in this simulation. The channel changes the rates; the segment decides whether it mattered.`;};
 function ab(){try{const r=L.abReadout({aVisitors:+$("aV").value,aConversions:+$("aC").value,bVisitors:+$("bV").value,bConversions:+$("bC").value});
  $("abOut").innerHTML=`A ${r.rateA}% vs B ${r.rateB}% · uplift ${r.upliftPct}% · z=${r.z} · p=${r.pValue}<br><b>${r.verdict}</b>`;}
- catch(e){$("abOut").textContent=e.message;}}
+ catch(e){$("abOut").textContent=e.message+" Fix the numbers and read it again.";}}
 $("ab").onclick=ab;ab();
 </script></body></html>
