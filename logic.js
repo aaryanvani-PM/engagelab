@@ -29,41 +29,65 @@
         const planBoost = { free: 0, starter: 0.08, growth: 0.16, enterprise: 0.22 }[plan];
         const activated = rand() < 0.42 + activationBoost + planBoost;
         const firstCampaign = activated && rand() < 0.58 + planBoost;
-        const retained = firstCampaign && rand() < 0.55 + planBoost;
+        const retainedDraw = firstCampaign && rand() < 0.55 + planBoost;
+        const industry = INDUSTRIES[Math.floor(rand() * INDUSTRIES.length)];
+        const signupDaysAgo = (8 - week) * 7 + Math.floor(rand() * 7);
+        // Week-4+ retention is only observable once a cohort is >=4 weeks old
+        // (signup weeks 1-4 of 8). Younger cohorts are censored, not retained.
+        const retainedObservable = (8 - week) >= 4;
+        const retained = retainedObservable && retainedDraw;
         users.push({
-          id: ++id, cohortWeek: week, plan,
-          industry: INDUSTRIES[Math.floor(rand() * INDUSTRIES.length)],
-          signupDaysAgo: (8 - week) * 7 + Math.floor(rand() * 7),
-          activated, firstCampaign, retained,
+          id: ++id, cohortWeek: week, plan, industry, signupDaysAgo,
+          activated, firstCampaign, retained, retainedObservable,
           campaignsSent: firstCampaign ? 1 + Math.floor(rand() * 9) : 0,
-          lastActiveDaysAgo: retained ? Math.floor(rand() * 6) : 7 + Math.floor(rand() * 40),
+          lastActiveDaysAgo: Math.min(signupDaysAgo, retained ? Math.floor(rand() * 6) : 7 + Math.floor(rand() * 40)),
         });
       }
     }
     return users;
   }
 
+  // A cohort is mature enough for week-4+ retention when it is >=4 weeks old
+  // relative to the newest cohort week present.
+  function isMature(u, maxWeek) {
+    return u.retainedObservable != null ? u.retainedObservable : (maxWeek - u.cohortWeek) >= 4;
+  }
   function funnel(users) {
+    const maxWeek = users.length ? Math.max(...users.map(u => u.cohortWeek)) : 0;
+    const mature = users.filter(u => isMature(u, maxWeek));
+    const matureFirstCampaign = mature.filter(u => u.firstCampaign).length;
+    // First three stages cover all accounts; retention covers ONLY mature
+    // cohorts (eligible), so its % and step conversion use mature denominators.
     const stages = [
-      ["Signed up", users.length],
-      ["Activated", users.filter(u => u.activated).length],
-      ["First campaign", users.filter(u => u.firstCampaign).length],
-      ["Retained (active wk 4+)", users.filter(u => u.retained).length],
+      { stage: "Signed up", count: users.length, eligible: users.length, prevEligible: null, scope: "all accounts" },
+      { stage: "Activated", count: users.filter(u => u.activated).length, eligible: users.length, prevEligible: users.length, scope: "all accounts" },
+      { stage: "First campaign", count: users.filter(u => u.firstCampaign).length, eligible: users.length, prevEligible: users.filter(u => u.activated).length, scope: "all accounts" },
+      { stage: "Retained (active wk 4+)", count: mature.filter(u => u.retained).length, eligible: mature.length, prevEligible: matureFirstCampaign, scope: "mature cohorts only (signed up 4+ weeks ago)", censored: mature.length === 0 },
     ];
-    return stages.map(([stage, count], i) => ({
-      stage, count,
-      pctOfSignup: users.length ? +(100 * count / users.length).toFixed(1) : 0,
-      stepConversion: i === 0 ? 100 : (stages[i - 1][1] ? +(100 * count / stages[i - 1][1]).toFixed(1) : 0),
-      dropOff: i === 0 ? 0 : stages[i - 1][1] - count,
+    return stages.map((s, i) => ({
+      ...s,
+      pctOfSignup: s.eligible ? +(100 * s.count / s.eligible).toFixed(1) : 0,
+      pctOfEligible: s.eligible ? +(100 * s.count / s.eligible).toFixed(1) : 0,
+      stepConversion: i === 0 ? 100 : (s.prevEligible ? +(100 * s.count / s.prevEligible).toFixed(1) : 0),
+      dropOff: i === 0 ? 0 : s.prevEligible - s.count,
     }));
   }
 
   function cohorts(users) {
     const weeks = [...new Set(users.map(u => u.cohortWeek))].sort((a, b) => a - b);
+    const maxWeek = weeks.length ? Math.max(...weeks) : 0;
     return weeks.map(week => {
       const u = users.filter(x => x.cohortWeek === week);
       const pct = f => u.length ? +(100 * u.filter(f).length / u.length).toFixed(1) : 0;
-      return { week, signups: u.length, activationPct: pct(x => x.activated), firstCampaignPct: pct(x => x.firstCampaign), retainedPct: pct(x => x.retained) };
+      const ageWeeks = maxWeek - week;
+      const retainedObservable = ageWeeks >= 4;
+      return {
+        week, signups: u.length, ageWeeks, retainedObservable,
+        activationPct: pct(x => x.activated), firstCampaignPct: pct(x => x.firstCampaign),
+        // Censored (null), never 0% or a fabricated rate, until week 4+ is observable.
+        retainedPct: retainedObservable ? pct(x => x.retained) : null,
+        retainedLabel: retainedObservable ? pct(x => x.retained) + "%" : "not yet observable",
+      };
     });
   }
 
@@ -131,7 +155,7 @@
     return s * y;
   }
 
-  const api = { mulberry32, generateUsers, funnel, cohorts, segment, simulateCampaign, abReadout, CHANNEL_RATES, PLANS, INDUSTRIES };
+  const api = { mulberry32, generateUsers, funnel, cohorts, isMature, segment, simulateCampaign, abReadout, CHANNEL_RATES, PLANS, INDUSTRIES };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   global.EngageLab = api;
 })(typeof window !== "undefined" ? window : globalThis);

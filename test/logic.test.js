@@ -13,8 +13,8 @@ test("funnel is monotonic with correct math", () => {
   assert.strictEqual(f[0].count, users.length);
   for (let i = 1; i < f.length; i++) {
     assert.ok(f[i].count <= f[i - 1].count);
-    assert.strictEqual(f[i].dropOff, f[i - 1].count - f[i].count);
-    assert.ok(Math.abs(f[i].pctOfSignup - 100 * f[i].count / users.length) < 0.11);
+    assert.strictEqual(f[i].dropOff, f[i].prevEligible - f[i].count);
+    assert.ok(Math.abs(f[i].pctOfSignup - 100 * f[i].count / f[i].eligible) < 0.11);
   }
 });
 
@@ -50,4 +50,22 @@ test("A/B readout: clear winner is significant, noise is not", () => {
   const noise = L.abReadout({ aVisitors: 500, aConversions: 25, bVisitors: 500, bConversions: 27 });
   assert.ok(!noise.significant);
   assert.throws(() => L.abReadout({ aVisitors: 10, aConversions: 11, bVisitors: 10, bConversions: 1 }), /exceed/);
+});
+
+test("cohort maturity: immature cohorts are censored, not retained", () => {
+  const users = L.generateUsers(7, 220);
+  const c = L.cohorts(users);
+  for (const row of c.slice(0, 4)) { assert.ok(row.retainedObservable); assert.strictEqual(typeof row.retainedPct, "number"); }
+  for (const row of c.slice(4)) {
+    assert.ok(!row.retainedObservable);
+    assert.strictEqual(row.retainedPct, null);
+    assert.strictEqual(row.retainedLabel, "not yet observable");
+  }
+  // No immature account may count as week-4+ retained anywhere.
+  assert.ok(users.filter(u => u.cohortWeek >= 5).every(u => !u.retained && !u.retainedObservable));
+  const f = L.funnel(users);
+  assert.strictEqual(f[3].eligible, 880); // weeks 1-4 only
+  assert.strictEqual(f[3].count, users.filter(u => u.retained).length);
+  assert.ok(Math.abs(f[3].pctOfEligible - 100 * f[3].count / 880) < 0.11);
+  assert.strictEqual(f[3].dropOff, f[3].prevEligible - f[3].count);
 });

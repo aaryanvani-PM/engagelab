@@ -1,7 +1,11 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>EngageLab — where do new users leak out?</title>
-<meta name="description" content="A synthetic martech growth sandbox: activation funnel, cohorts, segments, campaign simulation and A/B readouts. Prototype by Aryan Vani.">
+<meta name="description" content="A synthetic martech growth sandbox: activation funnel, maturity-censored cohorts, segments, campaign simulation and A/B readouts. Prototype by Aryan Vani.">
+<meta property="og:type" content="website"><meta property="og:title" content="EngageLab — where do new users leak out?">
+<meta property="og:description" content="Synthetic martech growth sandbox: funnel, censored cohorts, segments, campaign simulation, honest A/B readouts.">
+<meta property="og:url" content="https://aaryanvani-pm.github.io/engagelab/">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito+Sans:wght@400;700;900&display=swap" rel="stylesheet">
 <style>
@@ -41,6 +45,7 @@ button{background:var(--ink);color:#ffe9d6;border:0;padding:14px 26px;font:inher
 button:hover{background:var(--coral);color:#fff}
 .big{font-family:"Baloo 2";font-size:72px;font-weight:800;line-height:1;color:var(--berry)}
 .takeaway{font-size:19px;font-weight:700;color:var(--berry);margin-top:16px}
+caption{text-align:left;font-weight:800;padding:12px 14px;color:var(--berry)}td.censored{color:var(--muted);font-style:italic}
 table{width:100%;border-collapse:separate;border-spacing:0;font-size:15px;background:var(--surface);border-radius:20px;overflow:hidden}
 th,td{padding:10px 12px;text-align:right;font-variant-numeric:tabular-nums}th{background:var(--ink);color:#ffe9d6}th:first-child,td:first-child{text-align:left}
 .tablewrap{overflow-x:auto;border-radius:20px}
@@ -78,19 +83,19 @@ footer{padding:34px 0 50px;color:var(--muted);font-size:15px}
 <p class="takeaway" id="funnelTakeaway"></p>
 <h3 style="font-family:'Baloo 2',cursive">Are newer cohorts doing better?</h3>
 <div class="tablewrap"><div id="cohorts"></div></div>
-<p class="mini">Each row is one signup week. If activation rises week over week, onboarding changes are working; if retention doesn't follow, the problem moved downstream.</p>
+<p class="mini">Each row is one signup week. Week-4+ retention is <b>censored</b> for cohorts younger than four weeks — shown as “not yet observable”, never as a rate — because those accounts have not had four weeks in which to be retained. Comparing a young cohort's “retention” with a mature one is how fake improvement trends are born.</p>
 </section>
 
 <section class="chapter">
 <div class="chapter-head"><span class="no">2</span><h2 class="title">Address the envelope</h2></div>
-<div class="notice"><b>What to notice:</b> a good segment is a decision, not a filter list. The preset below targets accounts that signed up at least a week ago and never sent a campaign — old enough to be stuck, not so old they're gone.</div>
+<div class="notice"><b>What to notice:</b> a good segment is a decision, not a filter list. The preset below targets accounts that signed up at least four weeks ago, never activated, and never sent a campaign — old enough to be genuinely stuck, and a focused minority of accounts rather than a broadcast.</div>
 <div class="grid2">
 <div class="panel">
 <label for="plan">Plan</label><select id="plan"><option value="">Any plan</option></select>
 <label for="industry">Industry</label><select id="industry"><option value="">Any industry</option></select>
-<label for="minDays">Signed up at least (days ago)</label><input id="minDays" type="number" value="7" min="0">
+<label for="minDays">Signed up at least (days ago)</label><input id="minDays" type="number" value="28" min="0">
 <label class="check"><input type="checkbox" id="noCampaign" checked> No campaign sent yet</label>
-<label class="check"><input type="checkbox" id="notActivated"> Not activated yet</label>
+<label class="check"><input type="checkbox" id="notActivated" checked> Not activated yet</label>
 <label for="inactive">Inactive at least (days, blank = any)</label><input id="inactive" type="number" min="0" placeholder="any">
 </div>
 <div class="panel" aria-live="polite">
@@ -111,6 +116,7 @@ footer{padding:34px 0 50px;color:var(--muted);font-size:15px}
 <label for="volume">Send volume (capped at segment size)</label><input id="volume" type="number" value="500" min="0">
 <button id="send">Simulate the send</button>
 <div id="campaignOut" class="verdict">Uses the segment from chapter 2. Seeded simulation — nothing is actually sent.</div>
+<p class="mini"><b>Invented rates, not benchmarks:</b> the open/click/convert rates behind this simulator (email 24%/14%/11%, WhatsApp 68%/22%/13%, push 9%/30%/8% of the previous step) were made up for this prototype. They are not industry figures and must not be quoted as expected performance. Cost, consent/opt-in, frequency caps and unsubscribes are not modelled.</p>
 <p class="takeaway" id="campTakeaway"></p>
 </div>
 <div class="panel">
@@ -126,24 +132,24 @@ footer{padding:34px 0 50px;color:var(--muted);font-size:15px}
 </div>
 </section>
 
-<footer>Built by Aryan Vani as a product prototype. Logic is unit-tested (6 tests: seeding, funnel math, cohorts, segments, campaign caps, A/B significance) and shared between this page and the tests. <a href="https://github.com/aaryanvani-PM/engagelab">Source on GitHub</a>.</footer>
+<footer>Built by Aryan Vani as a product prototype. Logic is unit-tested (7 tests: seeding, funnel math, cohorts, cohort-maturity censoring, segments, campaign caps, A/B significance) and shared between this page and the tests. <a href="https://github.com/aaryanvani-PM/engagelab">Source on GitHub</a>.</footer>
 </div>
 <script src="logic.js"></script>
 <script>
 const L=window.EngageLab, users=L.generateUsers(7,220), $=id=>document.getElementById(id);
 const f=L.funnel(users);
-$("story").textContent=`Of ${f[0].count.toLocaleString()} accounts that signed up, ${f[1].count.toLocaleString()} activated and only ${f[3].count.toLocaleString()} were still active in week 4. The biggest single loss happens before the first campaign — that is the letter worth writing.`;
-$("funnel").innerHTML=f.map((s,i)=>`<div class="funnel-row"><div><b>${s.stage}</b><br><span class="mini">${s.pctOfSignup}% of signups</span></div><div class="band ${i===2?"alt":i===3?"alt2":""}" style="width:${Math.max(4,s.pctOfSignup)}%"><span>${s.count.toLocaleString()}</span></div><div class="drop">${i===0?"everyone starts here":`−${s.dropOff.toLocaleString()} lost here · step ${s.stepConversion}%`}</div></div>`).join("");
+$("story").textContent=`Of ${f[0].count.toLocaleString()} accounts that signed up, only ${f[1].count.toLocaleString()} activated — ${f[1].dropOff.toLocaleString()} lost at that first step, the biggest single leak in the funnel. Of the ${f[3].eligible.toLocaleString()} accounts old enough to judge (signed up 4+ weeks ago), ${f[3].count.toLocaleString()} (${f[3].pctOfEligible}%) were still active in week 4+. Fix activation first; that is the letter worth writing.`;
+$("funnel").innerHTML=f.map((s,i)=>`<div class="funnel-row"><div><b>${s.stage}</b><br><span class="mini">${s.pctOfSignup}% of ${s.scope==="all accounts"?"signups":"mature signups (n="+s.eligible.toLocaleString()+")"}</span></div><div class="band ${i===2?"alt":i===3?"alt2":""}" style="width:${Math.max(4,s.pctOfSignup)}%"><span>${s.count.toLocaleString()}</span></div><div class="drop">${i===0?"everyone starts here":`−${s.dropOff.toLocaleString()} lost here · step ${s.stepConversion}%`}</div></div>`).join("");
 const worst=f.slice(1).reduce((a,b)=>b.dropOff>a.dropOff?b:a);
 $("funnelTakeaway").textContent=`The costliest leak is into “${worst.stage}” — ${worst.dropOff.toLocaleString()} accounts. Fix that step before buying more signups.`;
-$("cohorts").innerHTML="<table><tr><th>Signup week</th><th>Signups</th><th>Activated</th><th>First campaign</th><th>Retained</th></tr>"+
- L.cohorts(users).map(c=>`<tr><td>Week ${c.week}</td><td>${c.signups}</td><td>${c.activationPct}%</td><td>${c.firstCampaignPct}%</td><td>${c.retainedPct}%</td></tr>`).join("")+"</table>";
+$("cohorts").innerHTML=`<table><caption>Cohorts by signup week (synthetic, seed 7). Week-4+ retention is censored — “not yet observable” — for cohorts younger than four weeks.</caption><thead><tr><th scope="col">Signup week</th><th scope="col">Signups</th><th scope="col">Activated</th><th scope="col">First campaign</th><th scope="col">Retained (wk 4+)</th></tr></thead><tbody>`+
+ L.cohorts(users).map(c=>`<tr><th scope="row">Week ${c.week}</th><td>${c.signups}</td><td>${c.activationPct}%</td><td>${c.firstCampaignPct}%</td>${c.retainedObservable?`<td>${c.retainedPct}%</td>`:`<td class="censored">not yet observable</td>`}</tr>`).join("")+"</tbody></table>";
 for(const p of L.PLANS)$("plan").insertAdjacentHTML("beforeend",`<option>${p}</option>`);
 for(const p of L.INDUSTRIES)$("industry").insertAdjacentHTML("beforeend",`<option>${p}</option>`);
 function currentSegment(){return L.segment(users,{plan:$("plan").value||undefined,industry:$("industry").value||undefined,minSignupDaysAgo:+$("minDays").value||0,noCampaign:$("noCampaign").checked,notActivated:$("notActivated").checked,inactiveDays:$("inactive").value===""?undefined:+$("inactive").value});}
 function refresh(){const s=currentSegment();$("segSize").textContent=s.length.toLocaleString();
  $("segPct").textContent=(100*s.length/users.length).toFixed(1)+"% of "+users.length.toLocaleString()+" synthetic accounts";
- $("segTakeaway").textContent=s.length===0?"Nobody matches — widen a rule. An empty segment is the tool telling you the story is wrong.":s.length>600?"That is a broadcast, not a segment. Tighten a rule before you spend their attention.":"Small enough to write like you mean it. Now choose a channel below.";}
+ $("segTakeaway").textContent=s.length===0?"Nobody matches — widen a rule. An empty segment is the tool telling you the story is wrong.":s.length/users.length>0.5?"That is a broadcast, not a segment — over half of all accounts. Tighten a rule before you spend their attention.":s.length/users.length>0.3?"Still broad — nearly a third of all accounts. One more rule would make the message mean something.":"Focused enough to write like you mean it. Now choose a channel below.";}
 document.querySelectorAll("select,input").forEach(el=>el.addEventListener("input",refresh));refresh();
 $("send").onclick=()=>{const s=currentSegment();const r=L.simulateCampaign({segmentSize:s.length,channel:$("channel").value,sendVolume:+$("volume").value,seed:99});
  $("campaignOut").innerHTML=`Sent <b>${r.sent}</b> via ${r.channel} (simulated)<br>Opens ${r.opens} (${r.openRate}%) · Clicks ${r.clicks} (${r.clickRate}%) · Conversions ${r.conversions} (${r.conversionRate}%)`;
