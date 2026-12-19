@@ -23,8 +23,11 @@ h1 em{font-style:normal;color:var(--coral);text-decoration:underline wavy var(--
 .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:26px 0}
 .step{background:var(--surface);border-radius:24px;padding:18px;box-shadow:0 10px 24px rgba(64,27,58,.12)}
 .step:nth-child(2){transform:translateY(14px)}.step b{font-family:"Baloo 2";font-size:34px;color:var(--coral);display:block;line-height:1}
-.cta{display:inline-block;background:var(--coral);color:#fff;font-family:"Baloo 2";font-size:19px;padding:15px 30px;text-decoration:none;border-radius:999px;box-shadow:0 6px 0 #a82c18}
+.cta{display:inline-block;background:var(--coral);color:#fff;font-family:"Baloo 2";font-size:19px;padding:15px 30px;text-decoration:none;border-radius:999px;box-shadow:0 6px 0 #a82c18;margin:6px 0 4px}
 .cta:hover{background:var(--berry)}
+.statstrip{display:flex;flex-wrap:wrap;gap:12px;margin:22px 0 6px}
+.statstrip .stat{background:var(--surface);border:3px solid var(--ink);border-radius:999px;padding:9px 18px;font-size:15px;font-weight:700}
+.statstrip .stat b{font-family:"Baloo 2";color:var(--coral);font-size:19px}
 .postcard{background:var(--berry);color:#fff3e4;border-radius:32px;padding:28px;margin:34px 0;transform:rotate(-1deg)}
 .postcard h2{font-family:"Baloo 2";font-size:34px;margin:0 0 8px;color:var(--sun)}
 .postcard .mini{color:#f6cfe3}.mini{font-size:14px;color:var(--muted)}
@@ -61,13 +64,18 @@ footer{padding:34px 0 50px;color:var(--muted);font-size:15px}
 <div>
 <h1>Where do new users <em>leak out</em> before their first campaign?</h1>
 <p class="lede">EngageLab is a hands-on sandbox for customer-engagement growth: follow 1,760 fictional accounts from signup to retention, pick the ones worth writing to, simulate the send, and read the experiment honestly.</p>
+<a class="cta" href="#funnel-chapter">Start with the leak ↓</a>
+<div class="statstrip" aria-label="Synthetic showcase, prefilled on load">
+<span class="stat"><b id="statActivation">–</b> activated</span>
+<span class="stat"><b id="statLeak">–</b> lost before activation</span>
+<span class="stat"><b id="statSegment">–</b> accounts in the preset segment</span>
+</div>
 <div class="why"><b>Why I made it.</b> Growth PM interviews ask how you would find activation leaks, build a segment, and judge an A/B test — but bullets can't show that thinking. This prototype makes the reasoning clickable. Every account and result is synthetic, generated in your browser from a fixed seed. No real users, sending, or uplift is claimed.</div>
 <div class="steps">
 <div class="step"><b>1</b>Read the funnel and find the biggest leak.</div>
 <div class="step"><b>2</b>Build a segment of accounts worth nudging.</div>
 <div class="step"><b>3</b>Simulate a send, then check the A/B verdict.</div>
 </div>
-<a class="cta" href="#funnel-chapter">Start with the leak ↓</a>
 </div>
 <aside class="postcard" aria-label="The story so far">
 <h2>The story so far</h2>
@@ -140,6 +148,8 @@ const L=window.EngageLab, users=L.generateUsers(7,220), $=id=>document.getElemen
 const f=L.funnel(users);
 $("story").textContent=`Of ${f[0].count.toLocaleString()} accounts that signed up, only ${f[1].count.toLocaleString()} activated — ${f[1].dropOff.toLocaleString()} lost at that first step, the biggest single leak in the funnel. Of the ${f[3].eligible.toLocaleString()} accounts old enough to judge (signed up 4+ weeks ago), ${f[3].count.toLocaleString()} (${f[3].pctOfEligible}%) were still active in week 4+. Fix activation first; that is the letter worth writing.`;
 $("funnel").innerHTML=f.map((s,i)=>`<div class="funnel-row"><div><b>${s.stage}</b><br><span class="mini">${s.pctOfSignup}% of ${s.scope==="all accounts"?"signups":"mature signups (n="+s.eligible.toLocaleString()+")"}</span></div><div class="band ${i===2?"alt":i===3?"alt2":""}" style="width:${Math.max(4,s.pctOfSignup)}%"><span>${s.count.toLocaleString()}</span></div><div class="drop">${i===0?"everyone starts here":`−${s.dropOff.toLocaleString()} lost here · step ${s.stepConversion}%`}</div></div>`).join("");
+$("statActivation").textContent=f[1].count.toLocaleString()+" of "+f[0].count.toLocaleString();
+$("statLeak").textContent=f[1].dropOff.toLocaleString();
 const worst=f.slice(1).reduce((a,b)=>b.dropOff>a.dropOff?b:a);
 $("funnelTakeaway").textContent=`The costliest leak is into “${worst.stage}” — ${worst.dropOff.toLocaleString()} accounts. Fix that step before buying more signups.`;
 $("cohorts").innerHTML=`<table><caption>Cohorts by signup week (synthetic, seed 7). Week-4+ retention is censored — “not yet observable” — for cohorts younger than four weeks.</caption><thead><tr><th scope="col">Signup week</th><th scope="col">Signups</th><th scope="col">Activated</th><th scope="col">First campaign</th><th scope="col">Retained (wk 4+)</th></tr></thead><tbody>`+
@@ -147,13 +157,14 @@ $("cohorts").innerHTML=`<table><caption>Cohorts by signup week (synthetic, seed 
 for(const p of L.PLANS)$("plan").insertAdjacentHTML("beforeend",`<option>${p}</option>`);
 for(const p of L.INDUSTRIES)$("industry").insertAdjacentHTML("beforeend",`<option>${p}</option>`);
 function currentSegment(){return L.segment(users,{plan:$("plan").value||undefined,industry:$("industry").value||undefined,minSignupDaysAgo:+$("minDays").value||0,noCampaign:$("noCampaign").checked,notActivated:$("notActivated").checked,inactiveDays:$("inactive").value===""?undefined:+$("inactive").value});}
-function refresh(){const s=currentSegment();$("segSize").textContent=s.length.toLocaleString();
+function refresh(){const s=currentSegment();$("segSize").textContent=s.length.toLocaleString();$("statSegment").textContent=s.length.toLocaleString();
  $("segPct").textContent=(100*s.length/users.length).toFixed(1)+"% of "+users.length.toLocaleString()+" synthetic accounts";
  $("segTakeaway").textContent=s.length===0?"Nobody matches — widen a rule. An empty segment is the tool telling you the story is wrong.":s.length/users.length>0.5?"That is a broadcast, not a segment — over half of all accounts. Tighten a rule before you spend their attention.":s.length/users.length>0.3?"Still broad — nearly a third of all accounts. One more rule would make the message mean something.":"Focused enough to write like you mean it. Now choose a channel below.";}
 document.querySelectorAll("select,input").forEach(el=>el.addEventListener("input",refresh));refresh();
-$("send").onclick=()=>{const s=currentSegment();const r=L.simulateCampaign({segmentSize:s.length,channel:$("channel").value,sendVolume:+$("volume").value,seed:99});
+function simulate(){const s=currentSegment();const r=L.simulateCampaign({segmentSize:s.length,channel:$("channel").value,sendVolume:+$("volume").value,seed:99});
  $("campaignOut").innerHTML=`Sent <b>${r.sent}</b> via ${r.channel} (simulated)<br>Opens ${r.opens} (${r.openRate}%) · Clicks ${r.clicks} (${r.clickRate}%) · Conversions ${r.conversions} (${r.conversionRate}%)`;
- $("campTakeaway").textContent=r.sent===0?"Nothing sent — the segment is empty. Go back to chapter 2.":`About ${r.conversions} accounts converted in this simulation. The channel changes the rates; the segment decides whether it mattered.`;};
+ $("campTakeaway").textContent=r.sent===0?"Nothing sent — the segment is empty. Go back to chapter 2.":`About ${r.conversions} accounts converted in this simulation. The channel changes the rates; the segment decides whether it mattered.`;}
+$("send").onclick=simulate;simulate();
 function ab(){try{const r=L.abReadout({aVisitors:+$("aV").value,aConversions:+$("aC").value,bVisitors:+$("bV").value,bConversions:+$("bC").value});
  $("abOut").innerHTML=`A ${r.rateA}% vs B ${r.rateB}% · uplift ${r.upliftPct}% · z=${r.z} · p=${r.pValue}<br><b>${r.verdict}</b>`;}
  catch(e){$("abOut").textContent=e.message+" Fix the numbers and read it again.";}}
